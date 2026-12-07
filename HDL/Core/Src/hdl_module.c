@@ -143,20 +143,20 @@ uint8_t hdl_init_complete() {
   return (_mod_load == NULL)? HDL_TRUE: HDL_FALSE;
 }
 
-uint8_t hdl_take(const void *desc, const void *owner) {
+uint8_t hdl_module_take(const void *desc, const void *owner) {
   MODULE_ASSERT(desc, HDL_FALSE);
   hdl_module_var_t *module_var = (hdl_module_var_t *)((hdl_module_base_t *)desc)->mod_var;
-  if(module_var->owner == NULL) {
+  if(!module_var->owner)
     module_var->owner = owner;
-  }
-  return (module_var->owner == owner);
+  return (owner && (module_var->owner == owner));
 }
 
-uint8_t hdl_give(const void *desc, const void *owner) {
+uint8_t hdl_module_give(const void *desc, const void *owner) {
   MODULE_ASSERT(desc, HDL_FALSE);
   hdl_module_var_t *module_var = (hdl_module_var_t *)((hdl_module_base_t *)desc)->mod_var;
-  if(module_var->owner == owner) {
+  if(owner && (module_var->owner == owner)) {
     module_var->owner = NULL;
+    return HDL_TRUE;
   }
-  return (module_var->owner == NULL);
+  return HDL_FALSE;
 }
